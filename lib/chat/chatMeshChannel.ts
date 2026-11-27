@@ -1,4 +1,7 @@
-/** Legacy ChatRoom channel → mesh key without leading # (matches park ChatRoomLive). */
+/**
+ * Legacy ChatRoom channel slug → topic index lookup key (not a separate IRC channel).
+ * All PT chat joins #pt; topic identity is [[t:N]] from chat/topics.json.
+ */
 export function meshChannelFromChatRoom (raw?: string): string {
   let s = String(raw || '')
     .trim()
@@ -9,10 +12,15 @@ export function meshChannelFromChatRoom (raw?: string): string {
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '')
     .slice(0, 48)
-  if (!s || s === 'general') return 'pt-general'
+  if (!s || s === 'general' || s === 'pt' || s === 'pt-general') return 'general'
   if (s.startsWith('pt-')) {
     const rest = s.slice(3).replace(/-+/g, '-').replace(/^-|-$/g, '')
-    return rest ? `pt-${rest}` : 'pt-general'
+    return rest || 'general'
   }
-  return `pt-${s}`
+  return s
+}
+
+/** IRC channel is always #pt for Paradigm Threat. */
+export function ircChannelForPt (): string {
+  return 'pt'
 }

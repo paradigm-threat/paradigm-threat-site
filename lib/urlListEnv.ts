@@ -6,10 +6,13 @@
 const DEFAULT_FILES_ORIGIN = 'https://paradigm-threat-files-69f9dc.gitlab.io'
 const DEFAULT_TIMELINE_ORIGIN = 'https://paradigm-threat-timeline-a77fe2.gitlab.io'
 
-/** Recycled Spot nodes — rewrite so stale env / localStorage cannot probe a dead host. */
+/** Recycled Spot / retired names — rewrite so stale env / localStorage hits pub1. */
 const RETIRED_RELAY_HOST_REWRITES: Array<[RegExp, string]> = [
-  [/lon1\.relaygateway\.net/gi, 'iad1.relaygateway.net'],
-  [/dfw1\.relaygateway\.net/gi, 'iad1.relaygateway.net'],
+  [/lon1\.relaygateway\.net/gi, 'pub1.relaygateway.net'],
+  [/dfw1\.relaygateway\.net/gi, 'pub1.relaygateway.net'],
+  [/iad1\.relaygateway\.net/gi, 'pub1.relaygateway.net'],
+  [/ord1\.relaygateway\.net/gi, 'pub1.relaygateway.net'],
+  [/hkg1\.relaygateway\.net/gi, 'pub1.relaygateway.net'],
 ]
 
 export function rewriteRetiredRelayOrigin (origin: string): string {
@@ -55,8 +58,8 @@ export interface RelayOriginPair {
 }
 
 /**
- * Shared node host for pairing files + timeline (e.g. iad1.relaygateway.net).
- * Strips the leading repo label so list order cannot zip iad1 files with hkg1 timeline.
+ * Shared node host for pairing files + timeline (e.g. pub1.relaygateway.net).
+ * Strips the leading repo label so list order cannot zip pub1 files with mesh1 timeline.
  */
 export function relayPairNodeKey(origin: string): string {
   try {
@@ -71,7 +74,7 @@ export function relayPairNodeKey(origin: string): string {
 
 /**
  * Pair files and timeline origins by node hostname when both lists share a node
- * (`iad1` / `hkg1`). Unmatched leftovers zip by remaining order; a shorter
+ * (`pub1` / `mesh1`). Unmatched leftovers zip by remaining order; a shorter
  * leftover list reuses its last entry. Order follows the files list.
  */
 export function zipRelayPairs(files: string[], timeline: string[]): RelayOriginPair[] {
