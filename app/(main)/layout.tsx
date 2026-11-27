@@ -68,12 +68,18 @@ export default function MainLayout({
                     className="site-toc-sidebar order-3 hidden w-80 flex-shrink-0 p-4 toc:block"
                     aria-label="Table of contents"
                 >
-                    <nav
-                        className="toc:sticky toc:top-[var(--site-sticky-top,7.5rem)] toc:max-h-[calc(100vh-var(--site-sticky-top,7.5rem)-1rem)] toc:overflow-y-auto"
+                    {/* Same FloatingDiv pin as directory: CSS sticky fails when
+                        #site-main-scroll has overflow (sticky containing block). */}
+                    <FloatingDiv
+                        containerTag="nav"
                         aria-label="Table of contents"
+                        className="toc:sticky toc:top-[var(--site-sticky-top,7.5rem)] w-full"
+                        hideFloatingButtons
                     >
-                        <DynamicIndex mode="sidebar" />
-                    </nav>
+                        <div className="max-h-[calc(100vh-var(--site-sticky-top,7.5rem)-1rem)] overflow-y-auto">
+                            <DynamicIndex mode="sidebar" />
+                        </div>
+                    </FloatingDiv>
                 </aside>
                 )}
             </div>

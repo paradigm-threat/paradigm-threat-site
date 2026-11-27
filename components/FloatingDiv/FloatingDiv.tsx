@@ -107,7 +107,11 @@ export default function FloatingDiv({
     }
 
     useEffect(() => {
-        window.addEventListener('scroll', onScroll)
+        const mainScroll = document.getElementById('site-main-scroll')
+        window.addEventListener('scroll', onScroll, { passive: true })
+        // Page may scroll on window (#site-main-scroll overflow without a
+        // constrained height) or inside #site-main-scroll when it is the port.
+        mainScroll?.addEventListener('scroll', onScroll, { passive: true })
         queueMicrotask(() => onScroll())
 
         // Initial headings update
@@ -122,6 +126,7 @@ export default function FloatingDiv({
 
         return () => {
             window.removeEventListener('scroll', onScroll)
+            mainScroll?.removeEventListener('scroll', onScroll)
             observer.disconnect()
         }
     }, [onScroll, updateHeadings])
