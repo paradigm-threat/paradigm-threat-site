@@ -54,8 +54,9 @@ export default function FontToggle() {
     return (
         <button
             onClick={cycleFont}
-            className="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors text-sm font-medium leading-none w-9 h-9 flex items-center justify-center"
+            className="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors text-sm font-medium leading-none w-9 h-9 shrink-0 flex items-center justify-center"
             title={`Font: ${current.title} — click to cycle`}
+            aria-label={`Font: ${current.title} — click to cycle`}
             style={{ fontFamily: FONT_STYLES[font] }}
         >
             {current.label}

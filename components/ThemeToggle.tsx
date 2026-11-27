@@ -26,10 +26,13 @@ export default function ThemeToggle() {
     return (
         <button
             onClick={toggleTheme}
-            className="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
+            className="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors w-9 h-9 shrink-0 flex items-center justify-center leading-none"
             title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
         >
-            {theme === 'light' ? '🌙' : '☀️'}
+            <span aria-hidden className="text-base leading-none">
+                {theme === 'light' ? '🌙' : '☀️'}
+            </span>
         </button>
     )
 }

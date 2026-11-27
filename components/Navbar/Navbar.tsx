@@ -176,11 +176,11 @@ const Navbar = memo(function Navbar({ fileList }: NavbarProps) {
     return (
         <header data-site-navbar className="sticky top-0 z-[100] w-full border-b border-slate-200 bg-slate-100/95 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
             <div className="max-w-7xl mx-auto px-4">
-                <div className="flex min-w-0 justify-between items-center gap-3 h-16 md:h-20">
-                    <div className="flex min-w-0 flex-1 items-center gap-8 lg:flex-initial">
+                <div className="flex min-w-0 w-full items-center gap-2 h-16 md:h-20">
+                    <div className="flex min-w-0 flex-1 items-center gap-3 xl:gap-6">
                         <Link
                             href={productionSiteHref('/')}
-                            className="hover:opacity-80 transition-opacity flex-shrink-0 min-w-0"
+                            className="hover:opacity-80 transition-opacity shrink-0"
                         >
                             {/* Single <img> via <picture> — avoids preloading both wordmark and mark on every page. */}
                             <picture>
@@ -197,37 +197,44 @@ const Navbar = memo(function Navbar({ fileList }: NavbarProps) {
                             </picture>
                         </Link>
 
-                        {/* Desktop Navigation */}
-                        <nav className="hidden lg:flex items-center gap-1">
+                        {/*
+                          Compact icon rail from lg→xl; labeled links only at xl+.
+                          Avoids Videos/Donate/Font(Ag)/Theme colliding in the mid-desktop band.
+                        */}
+                        <nav
+                            aria-label="Primary"
+                            className="hidden min-w-0 flex-1 items-center gap-0.5 overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] lg:flex xl:flex-none [&::-webkit-scrollbar]:hidden"
+                        >
                             {navLinks.map((link) => (
                                 <Link
                                     key={link.href}
                                     href={link.href}
                                     target={link.external ? '_blank' : undefined}
                                     rel={link.external ? 'noopener noreferrer' : undefined}
-                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${linkActive(link.href)
+                                    title={link.label}
+                                    className={`shrink-0 rounded-lg text-sm font-medium transition-colors inline-flex items-center justify-center gap-2 px-2.5 py-2 xl:px-3 ${linkActive(link.href)
                                         ? 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white'
                                         : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white'
                                         }`}
                                 >
-                                    <link.icon size={18} />
-                                    {link.label}
+                                    <link.icon size={18} className="shrink-0" aria-hidden />
+                                    <span className="sr-only xl:not-sr-only xl:inline">{link.label}</span>
                                 </Link>
                             ))}
                         </nav>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-2">
-                        <div className="hidden lg:flex items-center gap-2">
+                    <div className="relative z-10 flex shrink-0 items-center gap-1 sm:gap-1.5">
+                        <div className="hidden items-center gap-1 sm:gap-1.5 lg:flex">
                             <RelayServerSelector />
                             <FontToggle />
                             <ThemeToggle />
                         </div>
 
-                        {/* Mobile Menu Button */}
+                        {/* Mobile / tablet menu — keep until labeled desktop nav fits */}
                         <button
                             onClick={() => setIsOpen(!isOpen)}
-                            className="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
+                            className="xl:hidden p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors shrink-0"
                             aria-label="Toggle menu"
                         >
                             {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -253,13 +260,13 @@ const Navbar = memo(function Navbar({ fileList }: NavbarProps) {
 
             {/* Mobile Navigation Dropdown */}
             {isOpen && (
-                <div className="absolute left-0 right-0 top-full z-10 max-h-[80vh] overflow-y-auto border-b border-slate-200 bg-slate-100 shadow-xl animate-in slide-in-from-top-4 duration-200 dark:border-slate-800 dark:bg-slate-900 lg:hidden">
+                <div className="absolute left-0 right-0 top-full z-10 max-h-[80vh] overflow-y-auto border-b border-slate-200 bg-slate-100 shadow-xl animate-in slide-in-from-top-4 duration-200 dark:border-slate-800 dark:bg-slate-900 xl:hidden">
                     <nav className="flex flex-col p-4 gap-4">
                         <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
                             <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                                 Display
                             </span>
-                            <div className="flex items-center gap-2">
+                            <div className="flex shrink-0 items-center gap-1.5">
                                 <RelayServerSelector />
                                 <FontToggle />
                                 <ThemeToggle />
