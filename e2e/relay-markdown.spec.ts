@@ -43,7 +43,7 @@ test.describe('relay-markdown article render (local files :3010)', () => {
     await expect(region).toContainText('War of the Worlds', { timeout: 90_000 })
     await expect(region).toContainText('What is the Deep State', { timeout: 90_000 })
     await expect(region).not.toContainText('![#')
-    // Markdown <ChatRoom /> → park LiveChat marker (channel mapped to #pt-*)
+    // Markdown <ChatRoom /> → Clevertree open marker (#pt + topic id)
     const chat = page.locator('[data-pt-chatroom="1"]').first()
     await expect(chat).toBeVisible({ timeout: 90_000 })
     await expect(chat).toHaveAttribute('data-channel', 'pt-cosmos-mars')

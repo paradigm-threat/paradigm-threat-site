@@ -302,6 +302,6 @@ export async function mcpSubmitChatComment (
 ) {
   return {
     error:
-      'submit_chat_comment retired. Post in the park mesh chat at https://paradigmthreat.net/chat (channels #pt / #pt-<topic>).',
+      'submit_chat_comment retired. Post in Clevertree Chat at https://paradigmthreat.net/chat (IRC #pt).',
   }
 }

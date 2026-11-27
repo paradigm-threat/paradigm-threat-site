@@ -10,7 +10,7 @@ import { CANONICAL_SITE_ORIGIN } from '@/lib/canonicalPublicSite'
 
 export const PRODUCTION_SITE_ORIGIN = CANONICAL_SITE_ORIGIN
 export const TIMELINE_SITE_ORIGIN = 'https://timeline.paradigmthreat.net'
-/** Park mesh chat (was chat.paradigmthreat.net Next ChatRoom). */
+/** Clevertree Chat (#pt). Legacy chat.paradigmthreat.net host redirects here. */
 export const CHAT_SITE_ORIGIN = 'https://paradigmthreat.net'
 export const ARCHIVE_SITE_ORIGIN = 'https://old.paradigmthreat.net'
 
