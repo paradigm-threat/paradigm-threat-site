@@ -36,9 +36,6 @@ export function FooterSiteNav () {
       <Link href={SITE_CHROME_NAV.timeline} className={linkClass}>
         Timeline
       </Link>
-      <Link href={SITE_CHROME_NAV.chat} className={linkClass}>
-        Chat
-      </Link>
       <Link
         href={SITE_CHROME_NAV.substack}
         target="_blank"

@@ -54,9 +54,9 @@ function isLocalStaticAsset (pathname: string): boolean {
 
 const TIMELINE_SUBDOMAIN = 'timeline.paradigmthreat.net'
 const CHAT_SUBDOMAIN = 'chat.paradigmthreat.net'
-const PARK_CHAT = 'https://paradigmthreat.net/chat'
+const ARCHIVE_CHAT = 'https://old.paradigmthreat.net/chat'
 
-/** Chat subdomain → park mesh ChatApp (legacy Vercel chat UI retired). */
+/** Chat subdomain → archive placeholder (fullscreen overlay owns chat now). */
 function chatSubdomainRedirect (
   request: NextRequest,
   host: string,
@@ -64,29 +64,7 @@ function chatSubdomainRedirect (
 ): NextResponse | null {
   if (host !== CHAT_SUBDOMAIN) return null
   if (!(request.method === 'GET' || request.method === 'HEAD')) return null
-
-  const rest = pathname.replace(/^\/chat\/?/, '/').replace(/^\//, '')
-  const segment = rest.split('/').filter(Boolean)[0] || ''
-  if (!segment || segment === 'general') {
-    return NextResponse.redirect(PARK_CHAT, 301)
-  }
-  const slug = segment
-    .toLowerCase()
-    .replace(/^#/, '')
-    .replace(/\//g, '-')
-    .replace(/[^a-z0-9_\-]+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 48)
-  const channel = !slug || slug === 'general'
-    ? 'pt-general'
-    : slug.startsWith('pt-')
-      ? slug
-      : `pt-${slug}`
-  return NextResponse.redirect(
-    `${PARK_CHAT}?c=${encodeURIComponent(channel)}`,
-    301,
-  )
+  return NextResponse.redirect(ARCHIVE_CHAT, 301)
 }
 
 /** App-surface subdomain: `/` always opens the feature path (Timeline). */

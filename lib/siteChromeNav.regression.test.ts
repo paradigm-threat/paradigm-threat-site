@@ -12,13 +12,20 @@ import {
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 describe('siteChromeNav', () => {
-  it('points Home at production apex, Search at archive, Timeline/Chat at app subdomains', () => {
+  it('points Home at production apex, Search at archive, Timeline at app subdomain', () => {
     assert.equal(SITE_CHROME_NAV.home, 'https://paradigmthreat.net/')
     assert.equal(SITE_CHROME_NAV.search, 'https://old.paradigmthreat.net/search')
     assert.equal(SITE_CHROME_NAV.timeline, 'https://timeline.paradigmthreat.net/')
-    assert.equal(SITE_CHROME_NAV.chat, 'https://paradigmthreat.net/chat')
     assert.equal(SITE_CHROME_NAV.movies, 'https://flashbackrepository.org/')
     assert.equal(productionSiteHref('/'), 'https://paradigmthreat.net/')
+  })
+
+  it('does not put Chat in Navbar or Footer (overlay owns chat)', () => {
+    const navbar = readFileSync(join(root, 'components/Navbar/Navbar.tsx'), 'utf8')
+    const footer = readFileSync(join(root, 'components/FooterSiteNav.tsx'), 'utf8')
+    assert.doesNotMatch(navbar, /SITE_CHROME_NAV\.chat/)
+    assert.doesNotMatch(footer, /SITE_CHROME_NAV\.chat/)
+    assert.doesNotMatch(navbar, /label:\s*'Chat'/)
   })
 
   it('marks Timeline active on timeline subdomain and /timeline paths', () => {

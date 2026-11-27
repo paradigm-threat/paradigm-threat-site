@@ -3,7 +3,7 @@
 import React, { useState, useEffect, memo, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, X, Search, Home, MessageSquare, Video, Film, Clock, Heart, Rss, Server } from 'lucide-react'
+import { Menu, X, Search, Home, Video, Film, Clock, Heart, Rss, Server } from 'lucide-react'
 import { ThemeToggle, FontToggle, DynamicNav, DynamicIndex } from '@/components'
 import { FeelingLuckyButton } from '@/components/FeelingLucky/FeelingLuckyButton'
 import { ResumeInvestigationPanel } from '@/components/ResumeInvestigationPanel'
@@ -180,13 +180,13 @@ const Navbar = memo(function Navbar({ fileList }: NavbarProps) {
         }
     }, [])
 
-    // Absolute origins: timeline/chat subdomains redirect `/` → feature path, so relative
-    // Home would loop. Search stays on the Vercel archive; Home → apex; Timeline/Chat → subdomains.
+    // Absolute origins: timeline subdomain redirects `/` → feature path, so relative
+    // Home would loop. Search stays on the Vercel archive; Home → apex; Timeline → subdomain.
+    // Chat is the bottom-overlay toggle (not a nav destination).
     const navLinks = [
         { href: SITE_CHROME_NAV.search, label: 'Search', icon: Search },
         { href: SITE_CHROME_NAV.home, label: 'Home', icon: Home },
         { href: SITE_CHROME_NAV.timeline, label: 'Timeline', icon: Clock },
-        { href: SITE_CHROME_NAV.chat, label: 'Chat', icon: MessageSquare },
         { href: SITE_CHROME_NAV.substack, label: 'Substack', icon: Rss, external: true },
         { href: SITE_CHROME_NAV.movies, label: 'Movies', icon: Film, external: true },
         { href: SITE_CHROME_NAV.videos, label: 'Videos', icon: Video, external: true },
