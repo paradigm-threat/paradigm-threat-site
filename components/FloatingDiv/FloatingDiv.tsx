@@ -30,20 +30,34 @@ export default function FloatingDiv({
     useEffect(() => { headingsRef.current = headings }, [headings])
     useEffect(() => { isScrollingRef.current = isScrolling }, [isScrolling])
 
+    const stickyTopPx = useCallback(() => {
+        const raw = getComputedStyle(document.documentElement)
+            .getPropertyValue('--site-sticky-top')
+            .trim()
+        const parsed = Number.parseFloat(raw)
+        if (Number.isFinite(parsed) && parsed > 0) return parsed
+        const navBottom =
+            document.querySelector<HTMLElement>('[data-site-navbar]')?.getBoundingClientRect()
+                .bottom ?? 0
+        return navBottom > 0 ? navBottom + 8 : 120
+    }, [])
+
     const onScroll = useCallback(() => {
         const navElm = refContainer.current
+        const pinAt = stickyTopPx()
         if (navElm) {
             const { top, height, left, width } = navElm.getBoundingClientRect()
             const currentIsScrolling = isScrollingRef.current
             if (!currentIsScrolling) {
-                if (top < 0) {
+                // Float only once the in-flow box would go under the sticky header.
+                if (top < pinAt) {
                     setIsScrolling(true)
                     setContainerHeight(height)
                     setLeftPosition(left)
                     setContainerWidth(width)
                 }
             } else {
-                if (top > 0) {
+                if (top > pinAt) {
                     setIsScrolling(false)
                     setContainerHeight('inherit')
                 }
@@ -53,7 +67,7 @@ export default function FloatingDiv({
         // Track active section
         const currentHeadings = headingsRef.current
         if (currentHeadings.length > 0) {
-            const scrollPos = window.scrollY + 100 // offset for header
+            const scrollPos = window.scrollY + pinAt
             let currentAction = ''
             for (let i = currentHeadings.length - 1; i >= 0; i--) {
                 if (scrollPos >= currentHeadings[i].top) {
@@ -63,7 +77,7 @@ export default function FloatingDiv({
             }
             setActiveSection(currentAction)
         }
-    }, []) // Now stable
+    }, [stickyTopPx])
 
     const updateHeadings = useCallback(() => {
         // Only select headings from the main content article, not from other articles (like search results, carousels, etc.)
@@ -122,8 +136,16 @@ export default function FloatingDiv({
             ref={refContainer}
         >
             <div
-                className={(isFloating ? 'fixed top-24 z-50 animate-in fade-in slide-in-from-top-4 duration-300' : '')}
-                style={isFloating ? { left: `${leftPosition}px`, width: `${containerWidth}px` } : undefined}
+                className={(isFloating ? 'fixed z-50 animate-in fade-in slide-in-from-top-4 duration-300' : '')}
+                style={
+                    isFloating
+                        ? {
+                              top: 'var(--site-sticky-top, 7.5rem)',
+                              left: `${leftPosition}px`,
+                              width: `${containerWidth}px`,
+                          }
+                        : undefined
+                }
             >
                 {children}
             </div>

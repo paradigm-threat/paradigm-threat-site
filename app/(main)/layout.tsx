@@ -44,10 +44,10 @@ export default function MainLayout({
                     <FloatingDiv
                         containerTag="nav"
                         aria-label="Site directory"
-                        className="hidden lg:block lg:sticky lg:top-24 w-64"
+                        className="hidden lg:block lg:sticky lg:top-[var(--site-sticky-top,7.5rem)] w-64"
                         hideFloatingButtons={hideFloatingButtons}
                     >
-                        <div className="max-h-[calc(100vh-8rem)] overflow-y-auto bg-slate-100 dark:bg-slate-900 rounded-lg p-3">
+                        <div className="max-h-[calc(100vh-var(--site-sticky-top,7.5rem)-1rem)] overflow-y-auto bg-slate-100 dark:bg-slate-900 rounded-lg p-3">
                             <DynamicNav directory={fileList} className="space-y-1">
                                 <div className="flex items-center gap-2 px-3 py-2 text-sm font-bold text-slate-500 uppercase tracking-wider">
                                     Directory
@@ -69,7 +69,7 @@ export default function MainLayout({
                     aria-label="Table of contents"
                 >
                     <nav
-                        className="toc:fixed toc:right-8 toc:top-24 toc:w-72 toc:max-h-[calc(100vh-8rem)] toc:overflow-y-auto"
+                        className="toc:sticky toc:top-[var(--site-sticky-top,7.5rem)] toc:max-h-[calc(100vh-var(--site-sticky-top,7.5rem)-1rem)] toc:overflow-y-auto"
                         aria-label="Table of contents"
                     >
                         <DynamicIndex mode="sidebar" />
