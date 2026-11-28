@@ -15,7 +15,7 @@ export const TIMELINE_SEARCH_PARAM = 'q'
 const searchListeners = new Set<() => void>()
 
 function emitTimelineSearchChange() {
-  for (const listener of searchListeners) listener()
+  searchListeners.forEach((listener) => listener())
 }
 
 function subscribeTimelineSearch(onStoreChange: () => void) {
