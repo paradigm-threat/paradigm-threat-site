@@ -105,14 +105,28 @@ export function firstTimelineSearchMark(root: HTMLElement): HTMLElement | null {
   return marks.find((m) => !isInKeywordsFooter(m, root)) ?? marks[0]!
 }
 
+/** True when `el`'s vertical midpoint sits in the middle band of `container`. */
+export function isMarkCenteredInContainer(el: HTMLElement, container: HTMLElement): boolean {
+  const elRect = el.getBoundingClientRect()
+  const cRect = container.getBoundingClientRect()
+  if (cRect.height < 32 || elRect.height === 0) return false
+  const mid = (elRect.top + elRect.bottom) / 2
+  const band = cRect.height * 0.3
+  return mid >= cRect.top + band && mid <= cRect.bottom - band
+}
+
 /** Scroll `el` to the vertical center of an overflow scroll container. */
-export function scrollMarkIntoContainer(el: HTMLElement, container: HTMLElement) {
+export function scrollMarkIntoContainer(
+  el: HTMLElement,
+  container: HTMLElement,
+  behavior: ScrollBehavior = 'smooth',
+) {
   const elRect = el.getBoundingClientRect()
   const cRect = container.getBoundingClientRect()
   if (cRect.height < 32) return
   const elTopInContent = elRect.top - cRect.top + container.scrollTop
   const target = elTopInContent - cRect.height / 2 + elRect.height / 2
-  container.scrollTo({ top: Math.max(0, target), behavior: 'smooth' })
+  container.scrollTo({ top: Math.max(0, target), behavior })
 }
 
 export function clearArticleHighlights(root: HTMLElement) {

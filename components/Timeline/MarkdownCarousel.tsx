@@ -15,6 +15,7 @@ import {
   clearArticleHighlights,
   firstTimelineSearchMark,
   highlightArticleQuery,
+  isMarkCenteredInContainer,
   scrollMarkIntoContainer,
 } from './highlightArticleQuery'
 
@@ -153,23 +154,26 @@ export function MarkdownCarousel({
       return
     }
     let cancelled = false
-    let didScroll = false
+    let scrollPasses = 0
     const started = performance.now()
-    const deadlineMs = 6000
+    const deadlineMs = 8000
 
     // Interval (not MutationObserver): re-apply if React remounts the article and
-    // wipes marks; scroll the article panel (not window) to the first body hit.
+    // wipes marks; keep correcting panel scroll until the first body hit is centered
+    // (images can push the mark down after the first attempt).
     const apply = () => {
       if (cancelled || !proseRef.current || !scrollRef.current) return false
       const root = proseRef.current
+      const panel = scrollRef.current
       if (!root.querySelector('article.relay-markdown')) return false
       let first = firstTimelineSearchMark(root)
       if (!first) {
         first = highlightArticleQuery(root, highlightQuery)
       }
-      if (first && !didScroll) {
-        didScroll = true
-        scrollMarkIntoContainer(first, scrollRef.current)
+      if (first && !isMarkCenteredInContainer(first, panel) && scrollPasses < 20) {
+        scrollPasses += 1
+        // Instant corrections after the first smooth pass so late layout settles.
+        scrollMarkIntoContainer(first, panel, scrollPasses === 1 ? 'smooth' : 'auto')
       }
       return Boolean(first)
     }
@@ -181,7 +185,13 @@ export function MarkdownCarousel({
         return
       }
       apply()
-    }, 200)
+      const root = proseRef.current
+      const panel = scrollRef.current
+      const mark = root ? firstTimelineSearchMark(root) : null
+      if (mark && panel && isMarkCenteredInContainer(mark, panel)) {
+        window.clearInterval(id)
+      }
+    }, 250)
 
     return () => {
       cancelled = true
