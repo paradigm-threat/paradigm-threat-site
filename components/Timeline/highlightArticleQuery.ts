@@ -100,9 +100,7 @@ export function highlightArticleQuery(root: HTMLElement, query: string): HTMLEle
 
 /** Prefer an existing in-body mark; fall back to Keywords / any mark. */
 export function firstTimelineSearchMark(root: HTMLElement): HTMLElement | null {
-  const marks = [
-    ...root.querySelectorAll<HTMLElement>(`mark[${MARK_ATTR}]`),
-  ]
+  const marks = Array.from(root.querySelectorAll<HTMLElement>(`mark[${MARK_ATTR}]`))
   if (marks.length === 0) return null
   return marks.find((m) => !isInKeywordsFooter(m, root)) ?? marks[0]!
 }
