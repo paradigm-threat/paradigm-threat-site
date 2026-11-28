@@ -143,29 +143,31 @@ export function MarkdownCarousel({
       return
     }
     let cancelled = false
-    let attempts = 0
-    const maxAttempts = 20
+    let scrolled = false
 
     const run = () => {
       if (cancelled || !proseRef.current) return
-      // Wait until markdown children exist (async Relay compile).
-      if (!proseRef.current.childElementCount && attempts < maxAttempts) {
-        attempts += 1
-        window.requestAnimationFrame(run)
-        return
-      }
       const first = highlightArticleQuery(proseRef.current, highlightQuery)
-      if (first) {
+      if (first && !scrolled) {
+        scrolled = true
         first.scrollIntoView({ block: 'center', behavior: 'smooth' })
       }
+      return Boolean(first)
     }
 
-    const id = window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(run)
+    // Relay markdown can mount a shell before text nodes exist; keep applying
+    // until we get marks or the observer disconnects on cleanup.
+    run()
+    const mo = new MutationObserver(() => {
+      run()
     })
+    mo.observe(prose, { childList: true, subtree: true, characterData: true })
+    const stop = window.setTimeout(() => mo.disconnect(), 4000)
+
     return () => {
       cancelled = true
-      window.cancelAnimationFrame(id)
+      mo.disconnect()
+      window.clearTimeout(stop)
     }
   }, [highlightQuery, mdContent, loading, selectedId])
 
