@@ -143,31 +143,33 @@ export function MarkdownCarousel({
       return
     }
     let cancelled = false
-    let scrolled = false
+    let attempts = 0
+    const maxAttempts = 90
+    let raf = 0
 
-    const run = () => {
+    // Poll — do NOT use MutationObserver here: highlightArticleQuery mutates the
+    // DOM, which would re-enter the observer and freeze the main thread.
+    const tick = () => {
       if (cancelled || !proseRef.current) return
-      const first = highlightArticleQuery(proseRef.current, highlightQuery)
-      if (first && !scrolled) {
-        scrolled = true
-        first.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      const root = proseRef.current
+      const text = root.textContent || ''
+      const waitingOnCompile =
+        text.includes('Loading markdown') && !root.querySelector('article.relay-markdown')
+      if (waitingOnCompile) {
+        if (++attempts < maxAttempts) raf = window.requestAnimationFrame(tick)
+        return
       }
-      return Boolean(first)
+      const first = highlightArticleQuery(root, highlightQuery)
+      if (first) {
+        first.scrollIntoView({ block: 'center', behavior: 'smooth' })
+        return
+      }
+      if (++attempts < maxAttempts) raf = window.requestAnimationFrame(tick)
     }
-
-    // Relay markdown can mount a shell before text nodes exist; keep applying
-    // until we get marks or the observer disconnects on cleanup.
-    run()
-    const mo = new MutationObserver(() => {
-      run()
-    })
-    mo.observe(prose, { childList: true, subtree: true, characterData: true })
-    const stop = window.setTimeout(() => mo.disconnect(), 4000)
-
+    raf = window.requestAnimationFrame(tick)
     return () => {
       cancelled = true
-      mo.disconnect()
-      window.clearTimeout(stop)
+      window.cancelAnimationFrame(raf)
     }
   }, [highlightQuery, mdContent, loading, selectedId])
 

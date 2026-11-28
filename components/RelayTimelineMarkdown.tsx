@@ -40,6 +40,9 @@ export function RelayTimelineMarkdown ({
   index = null,
   className = 'relay-markdown',
 }: RelayTimelineMarkdownProps) {
+  // Configure before MarkdownRenderer's parse effect (child effects run first,
+  // but sync call on render still wins for the first client paint).
+  ensureWasmBase()
   useEffect(() => {
     ensureWasmBase()
   }, [])

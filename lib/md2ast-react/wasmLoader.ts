@@ -22,11 +22,17 @@ async function loadWasm (): Promise<Md2jsxWasmModule> {
   if (wasmMod) return wasmMod
   if (!wasmReady) {
     wasmReady = (async () => {
-      const entry = `${wasmBaseUrl}md2ast.js`
-      const mod = (await import(/* webpackIgnore: true */ entry)) as Md2jsxWasmModule
-      await mod.default(`${wasmBaseUrl}md2ast_bg.wasm`)
-      wasmMod = mod
-      return mod
+      try {
+        const entry = `${wasmBaseUrl}md2ast.js`
+        const mod = (await import(/* webpackIgnore: true */ entry)) as Md2jsxWasmModule
+        await mod.default(`${wasmBaseUrl}md2ast_bg.wasm`)
+        wasmMod = mod
+        return mod
+      } catch (err) {
+        // Allow a later call to retry after a failed/hung-first attempt.
+        wasmReady = null
+        throw err
+      }
     })()
   }
   return wasmReady

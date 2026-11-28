@@ -47,7 +47,11 @@ export function MarkdownRenderer ({
     [overrides],
   )
 
-  const allowedTags = useMemo(() => Object.keys(allOverrides), [allOverrides])
+  // Stable key so tag-list identity does not cancel in-flight WASM compiles.
+  const allowedTagsKey = useMemo(
+    () => Object.keys(allOverrides).sort().join(','),
+    [allOverrides],
+  )
 
   const renderOpts = useMemo(
     () => ({ overrides: allOverrides, anchorProps, anchorOnClick }),
@@ -58,6 +62,7 @@ export function MarkdownRenderer ({
 
   useEffect(() => {
     let cancel = false
+    const allowedTags = allowedTagsKey ? allowedTagsKey.split(',') : []
     ;(async () => {
       try {
         validateMarkdownSource(normalizedContent, allowedTags)
@@ -74,7 +79,7 @@ export function MarkdownRenderer ({
       }
     })()
     return () => { cancel = true }
-  }, [normalizedContent, allowedTags])
+  }, [normalizedContent, allowedTagsKey])
 
   useEffect(() => {
     if (nodes) onReady?.()
