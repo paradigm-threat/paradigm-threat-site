@@ -143,28 +143,35 @@ export function MarkdownCarousel({
       return
     }
     let cancelled = false
-    let attempts = 0
-    const maxAttempts = 90
+    let waitFrames = 0
+    const maxWaitFrames = 90
+    let applyTries = 0
+    const maxApplyTries = 12
     let raf = 0
+    let applied = false
 
-    // Poll — do NOT use MutationObserver here: highlightArticleQuery mutates the
-    // DOM, which would re-enter the observer and freeze the main thread.
+    // Poll — never MutationObserver: highlightArticleQuery mutates the DOM and
+    // would re-enter an observer (main-thread freeze / tab crash).
     const tick = () => {
-      if (cancelled || !proseRef.current) return
+      if (cancelled || applied || !proseRef.current) return
       const root = proseRef.current
       const text = root.textContent || ''
       const waitingOnCompile =
         text.includes('Loading markdown') && !root.querySelector('article.relay-markdown')
       if (waitingOnCompile) {
-        if (++attempts < maxAttempts) raf = window.requestAnimationFrame(tick)
+        if (++waitFrames < maxWaitFrames) raf = window.requestAnimationFrame(tick)
         return
       }
+
+      if (applyTries >= maxApplyTries) return
+      applyTries += 1
       const first = highlightArticleQuery(root, highlightQuery)
       if (first) {
-        first.scrollIntoView({ block: 'center', behavior: 'smooth' })
+        applied = true
+        first.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
         return
       }
-      if (++attempts < maxAttempts) raf = window.requestAnimationFrame(tick)
+      if (applyTries < maxApplyTries) raf = window.requestAnimationFrame(tick)
     }
     raf = window.requestAnimationFrame(tick)
     return () => {

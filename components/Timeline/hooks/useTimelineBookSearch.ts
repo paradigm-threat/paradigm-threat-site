@@ -58,10 +58,7 @@ function syncTimelineSearchUrl(query: string) {
   const nextSearch = applyTimelineSearchToSearch(window.location.search, query)
   const next = window.location.pathname + nextSearch
   const current = window.location.pathname + window.location.search
-  if (current === next) {
-    emitTimelineSearchChange()
-    return
-  }
+  if (current === next) return
   window.history.replaceState(null, '', next)
   emitTimelineSearchChange()
 }
