@@ -89,6 +89,12 @@ describe('searchTermMatchesHaystack', () => {
     assert.equal(searchTermMatchesHaystack('9/11', 'ae911truth petition'), true)
     assert.equal(searchTermMatchesHaystack('physics', 'structural physics claims'), true)
   })
+
+  it('does not treat 613 as a substring of 1613', () => {
+    assert.equal(searchTermMatchesHaystack('613', '1613 ce romanovs'), false)
+    assert.equal(searchTermMatchesHaystack('613', 'keywords 613 mitzvot'), true)
+    assert.equal(searchTermMatchesHaystack('613', 'up to 613 times'), true)
+  })
 })
 
 describe('queryTermsForAndFilter', () => {

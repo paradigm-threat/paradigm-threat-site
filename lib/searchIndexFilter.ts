@@ -46,6 +46,13 @@ export function keywordQueryFromUnknown (q: unknown): string {
 export function searchTermMatchesHaystack(term: string, haystack: string): boolean {
   const t = term.toLowerCase()
   const h = haystack.toLowerCase()
+  // Pure digit tokens (e.g. 613) must not match longer years like 1613.
+  if (/^\d+$/.test(t)) {
+    const re = new RegExp(`(?:^|[^0-9])${t}(?:[^0-9]|$)`)
+    if (re.test(h)) return true
+    if (t === '911') return h.includes('9/11')
+    return false
+  }
   if (h.includes(t)) return true
   if (t === '911' || t === '9-11') return h.includes('9/11')
   if (t === '9/11') return h.includes('911') || h.includes('9/11')

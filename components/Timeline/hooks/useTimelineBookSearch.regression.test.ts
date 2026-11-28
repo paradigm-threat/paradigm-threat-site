@@ -47,6 +47,16 @@ describe('timelineEntryMatchesQuery', () => {
     assert.equal(timelineEntryMatchesQuery(e, 'mitzvot'), true)
   })
 
+  it('does not match 1613 Romanov titles when searching 613', () => {
+    const e = entry({
+      id: 'evt-1613-ce-romanovs-zakharyin-yurievs-dynasty-takes-the-throne',
+      title: '1613 CE Romanovs-Zakharyin-Yurievs Dynasty takes the throne',
+      keywords: ['1613', 'romanovs'],
+    })
+    assert.equal(timelineEntryMatchesQuery(e, '613'), false)
+    assert.equal(timelineEntryMatchesQuery(e, '1613'), true)
+  })
+
   it('AND-filters multiple terms', () => {
     const e = entry({
       id: 'evt-2',
