@@ -22,6 +22,7 @@ import type { TimelineViewMode, ExpansionMode } from './constants'
 import { useTimelineUrlState } from './hooks/useTimelineUrlState'
 import { useLeftPanelResize } from './hooks/useLeftPanelResize'
 import { useTimelineTTS } from './hooks/useTimelineTTS'
+import { useTimelineBookSearch } from './hooks/useTimelineBookSearch'
 import { writeLastVisit } from '@/lib/visitResumeStorage'
 
 export type { TimelineViewMode, ExpansionMode }
@@ -54,6 +55,16 @@ export function TimelineView() {
     () => new Map(events.map((e) => [e.id, e])),
     [events]
   )
+
+  const {
+    query: searchQuery,
+    setQuery: setSearchQuery,
+    activeQuery: highlightQuery,
+    searching,
+    filteredEntries,
+    filteredEvents,
+    expandIds: forceExpandIds,
+  } = useTimelineBookSearch(entries, events)
 
   useEffect(() => {
     if (events.length > 0 && selected === null) {
@@ -170,6 +181,8 @@ export function TimelineView() {
   }, [tts.state.currentSegmentIndex]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const hierarchicalOptions = useMemo(() => {
+    const tree = searching ? filteredEntries : entries
+    const flat = searching ? filteredEvents : events
     const result: { entry: TimelineEntry; depth: number }[] = []
     function visit(nodes: TimelineEntry[], depth: number) {
       for (const e of nodes) {
@@ -177,13 +190,13 @@ export function TimelineView() {
         visit(e.children || [], depth + 1)
       }
     }
-    visit(entries, 0)
+    visit(tree, 0)
     // Fallback: if entries tree is empty (e.g. during load), use flat events
-    if (result.length === 0 && events.length > 0) {
-      return events.map((e) => ({ entry: e, depth: 0 }))
+    if (result.length === 0 && flat.length > 0) {
+      return flat.map((e) => ({ entry: e, depth: 0 }))
     }
     return result
-  }, [entries, events])
+  }, [entries, events, filteredEntries, filteredEvents, searching])
 
   // Scroll the left panel to the initially-selected item once on page load.
   // CustomTimelineView expands parent nodes via its own effect, so the target
@@ -255,6 +268,9 @@ export function TimelineView() {
     showContentDrawer,
     ttsIsPlaying: tts.state.isPlaying,
     ttsCurrentSegmentId,
+    searchQuery,
+    onSearchQueryChange: setSearchQuery,
+    highlightQuery: searching ? highlightQuery : '',
     onToggleFullscreen,
     setViewMode,
     setExpansionMode,
@@ -271,6 +287,12 @@ export function TimelineView() {
     selected,
     events,
     entries,
+    filteredEntries: searching ? filteredEntries : entries,
+    filteredEvents: searching ? filteredEvents : events,
+    forceExpandIds: searching ? forceExpandIds : undefined,
+    searchQuery,
+    onSearchQueryChange: setSearchQuery,
+    highlightQuery: searching ? highlightQuery : '',
     baseUrl,
     browserPath,
     eventIdToEvent,

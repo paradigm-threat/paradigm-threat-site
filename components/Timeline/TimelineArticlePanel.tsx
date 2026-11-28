@@ -12,6 +12,7 @@ interface TimelineArticlePanelProps {
   onSelectEvent: (entry: TimelineEntry) => void
   ttsIsPlaying: boolean
   onPlayEvent: () => void
+  highlightQuery?: string
 }
 
 export function TimelineArticlePanel({
@@ -21,6 +22,7 @@ export function TimelineArticlePanel({
   onSelectEvent,
   ttsIsPlaying,
   onPlayEvent,
+  highlightQuery = '',
 }: TimelineArticlePanelProps) {
   return (
     <TimelineGalleryProvider
@@ -36,6 +38,7 @@ export function TimelineArticlePanel({
         onSelectEvent={onSelectEvent}
         ttsIsPlaying={ttsIsPlaying}
         onPlayEvent={onPlayEvent}
+        highlightQuery={highlightQuery}
       />
     </TimelineGalleryProvider>
   )

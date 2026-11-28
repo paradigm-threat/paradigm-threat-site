@@ -14,12 +14,15 @@ function getYear(evt: TimelineEntry): number | null {
 interface ListViewProps {
   onSelectEvent: (evt: TimelineEntry) => void
   selectedId?: string | null
+  /** When set, only these events are listed (search filter). */
+  eventsOverride?: TimelineEntry[]
 }
 
-export function ListView({ onSelectEvent, selectedId }: ListViewProps) {
-  const { events } = useTimeline()
+export function ListView({ onSelectEvent, selectedId, eventsOverride }: ListViewProps) {
+  const { events: allEvents } = useTimeline()
+  const events = eventsOverride ?? allEvents
 
-  const sorted = useMemo(() => {
+  const filtered = useMemo(() => {
     return [...events].sort((a, b) => {
       const ya = getYear(a)
       const yb = getYear(b)
@@ -30,17 +33,19 @@ export function ListView({ onSelectEvent, selectedId }: ListViewProps) {
     })
   }, [events])
 
-  const filtered = useMemo(() => sorted, [sorted])
-
   return (
     <div className="min-w-0">
       <div className="space-y-2 pr-2">
-        {filtered.map((evt) => (
-          <EventCard key={evt.id} event={evt} onSelect={onSelectEvent} isSelected={selectedId === evt.id} />
-        ))}
+        {filtered.length === 0 ? (
+          <p className="text-sm text-slate-500 py-4">No events match this search.</p>
+        ) : (
+          filtered.map((evt) => (
+            <EventCard key={evt.id} event={evt} onSelect={onSelectEvent} isSelected={selectedId === evt.id} />
+          ))
+        )}
       </div>
       <p className="mt-4 text-sm text-slate-500 flex-shrink-0">
-        {filtered.length} of {events.length} events
+        {filtered.length} of {allEvents.length} events
       </p>
     </div>
   )

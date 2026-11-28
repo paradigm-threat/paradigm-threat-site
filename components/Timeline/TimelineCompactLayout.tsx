@@ -7,6 +7,7 @@ import { ViewModeSelect } from './ViewModeSelect'
 import { DocDownloadMenu } from './DocDownloadMenu'
 import { TTSPlayButton } from './TTSPlayButton'
 import { TimelineArticlePanel } from './TimelineArticlePanel'
+import { TimelineSearchInput } from './TimelineSearchInput'
 import { TimelineViewContent } from './TimelineViewContent'
 import type { TimelineEntry } from '@/components/TimelineContext'
 import type { TimelineViewMode, ExpansionMode } from './constants'
@@ -26,6 +27,9 @@ export interface TimelineCompactLayoutProps {
   showContentDrawer: boolean
   ttsIsPlaying: boolean
   ttsCurrentSegmentId: string | null
+  searchQuery: string
+  onSearchQueryChange: (value: string) => void
+  highlightQuery: string
   onToggleFullscreen: () => void
   setViewMode: (mode: TimelineViewMode) => void
   setExpansionMode: (value: React.SetStateAction<ExpansionMode>) => void
@@ -49,6 +53,9 @@ export function TimelineCompactLayout({
   showContentDrawer,
   ttsIsPlaying,
   ttsCurrentSegmentId,
+  searchQuery,
+  onSearchQueryChange,
+  highlightQuery,
   onToggleFullscreen,
   setViewMode,
   setExpansionMode,
@@ -64,6 +71,7 @@ export function TimelineCompactLayout({
     onSelectEvent: handleSelectEvent,
     ttsIsPlaying: ttsIsPlaying && ttsCurrentSegmentId === selected?.id,
     onPlayEvent: () => selected && (ttsIsPlaying ? handleStopTTS() : handlePlayEvent(selected)),
+    highlightQuery,
   }
 
   return (
@@ -86,6 +94,11 @@ export function TimelineCompactLayout({
             {fullPage ? 'Exit' : 'Full page'}
           </button>
           <DocDownloadMenu baseUrl={baseUrl} buttonVariant="compact" />
+          <TimelineSearchInput
+            value={searchQuery}
+            onChange={onSearchQueryChange}
+            compact
+          />
         </div>
         {fullPage && (
           <div className="flex items-center gap-2 flex-wrap">
@@ -109,6 +122,7 @@ export function TimelineCompactLayout({
               onStop={handleStopTTS}
             />
             <DocDownloadMenu baseUrl={baseUrl} />
+            <TimelineSearchInput value={searchQuery} onChange={onSearchQueryChange} compact />
             {isFullCanvasView && (
               <button
                 type="button"
@@ -139,6 +153,7 @@ export function TimelineCompactLayout({
           onSelectEvent={handleSelectEvent}
           handlePlayEvent={handlePlayEvent}
           handleStopTTS={handleStopTTS}
+          highlightQuery={highlightQuery}
           compact
         />
       </div>

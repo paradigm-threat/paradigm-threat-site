@@ -75,6 +75,10 @@ interface CustomTimelineViewProps {
   expansionMode: ExpansionMode
   onSelectEvent?: (entry: TimelineEntry) => void
   selectedId?: string | null
+  /** When set (search active), render this tree instead of context entries. */
+  entriesOverride?: TimelineEntry[]
+  /** Force-expand these ids while searching so matches stay visible. */
+  forceExpandIds?: Set<string>
 }
 
 interface TreeEntryProps {
@@ -192,13 +196,33 @@ function findPathToEntry(entries: TimelineEntry[], targetId: string, path: strin
   return null
 }
 
-export function CustomTimelineView({ expansionMode, onSelectEvent, selectedId }: CustomTimelineViewProps) {
-  const { entries } = useTimeline()
+export function CustomTimelineView({
+  expansionMode,
+  onSelectEvent,
+  selectedId,
+  entriesOverride,
+  forceExpandIds,
+}: CustomTimelineViewProps) {
+  const { entries: contextEntries } = useTimeline()
+  const entries = entriesOverride ?? contextEntries
   const [expandedOverrides, setExpandedOverrides] = useState<Record<string, boolean>>({})
 
   useEffect(() => {
     queueMicrotask(() => setExpandedOverrides({}))
   }, [expansionMode])
+
+  useEffect(() => {
+    if (!forceExpandIds || forceExpandIds.size === 0) return
+    queueMicrotask(() => {
+      setExpandedOverrides((prev) => {
+        const next = { ...prev }
+        forceExpandIds.forEach((id) => {
+          next[id] = true
+        })
+        return next
+      })
+    })
+  }, [forceExpandIds, entries])
 
   useEffect(() => {
     if (!selectedId) return
@@ -220,18 +244,22 @@ export function CustomTimelineView({ expansionMode, onSelectEvent, selectedId }:
   return (
     <div className="min-w-0">
       <div className="border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900/50 overflow-x-hidden">
-        {entries.map((entry) => (
-          <TreeEntry
-            key={entry.id}
-            entry={entry}
-            depth={0}
-            expansionMode={expansionMode}
-            expandedOverrides={expandedOverrides}
-            onToggleExpanded={handleToggleExpanded}
-            onSelectEvent={onSelectEvent}
-            selectedId={selectedId}
-          />
-        ))}
+        {entries.length === 0 ? (
+          <p className="px-3 py-4 text-sm text-slate-500">No chapters match this search.</p>
+        ) : (
+          entries.map((entry) => (
+            <TreeEntry
+              key={entry.id}
+              entry={entry}
+              depth={0}
+              expansionMode={expansionMode}
+              expandedOverrides={expandedOverrides}
+              onToggleExpanded={handleToggleExpanded}
+              onSelectEvent={onSelectEvent}
+              selectedId={selectedId}
+            />
+          ))
+        )}
       </div>
       <p className="mt-2 text-sm text-slate-500 flex-shrink-0">
         Click entry to select. Use the ▶ arrow to expand or collapse.

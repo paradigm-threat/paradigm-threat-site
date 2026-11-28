@@ -39,6 +39,8 @@ export interface TimelineEntry {
   /** Image paths for gallery / metadata; objects may set bookIllustration for print-only figures (skipped in TTS slideshow). */
   media?: Array<string | { path: string; bookIllustration?: boolean }>
   tags?: string[]
+  /** From trailing `Keywords: #tag …` on the article (SQLite FTS / client filter). */
+  keywords?: string[]
 }
 
 export interface IntroArticle {

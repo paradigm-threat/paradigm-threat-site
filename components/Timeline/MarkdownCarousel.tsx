@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import type { TimelineEntry } from '@/components/TimelineContext'
 import { ShareLinks } from '@/components'
 import { RelayTimelineMarkdown } from '@/components/RelayTimelineMarkdown'
@@ -11,6 +11,7 @@ import { timelineManifestCacheQuery } from '@/lib/timelineManifestCacheBust'
 import { remoteRelay } from '@/lib/remoteRelayStore'
 import { firstTimelineOgMediaPath } from '@/lib/timelineMedia'
 import { mirrorTimelineAssetUrl } from '@/lib/canonicalPublicSite'
+import { clearArticleHighlights, highlightArticleQuery } from './highlightArticleQuery'
 
 /** H1 date prefix: only when title begins with formatted range + em dash (avoids duplicating e.g. `1421 CE — Title`). */
 function getHeaderDatePrefixInfo(entry: TimelineEntry): {
@@ -48,6 +49,8 @@ interface MarkdownCarouselProps {
   ttsIsPlaying?: boolean
   /** Called when user clicks the Listen/Stop button on the event header */
   onPlayEvent?: () => void
+  /** Active timeline search query — mark + scroll to first hit in the article. */
+  highlightQuery?: string
 }
 
 export function MarkdownCarousel({
@@ -58,11 +61,14 @@ export function MarkdownCarousel({
   fullPageControl,
   ttsIsPlaying = false,
   onPlayEvent,
+  highlightQuery = '',
 }: MarkdownCarouselProps) {
   const [mdContent, setMdContent] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [index, setIndex] = useState<Record<string, unknown> | null>(null)
   const clientClock = useClientClock()
+  const scrollRef = useRef<HTMLDivElement | null>(null)
+  const proseRef = useRef<HTMLDivElement | null>(null)
 
   const currentIndex = events.findIndex((e) => e.id === selectedId)
   const currentEntry = currentIndex >= 0 ? events[currentIndex]! : null
@@ -129,10 +135,48 @@ export function MarkdownCarousel({
     return () => ac.abort()
   }, [baseUrl, currentEntry])
 
+  useEffect(() => {
+    const prose = proseRef.current
+    if (!prose || loading || !mdContent) return
+    if (!highlightQuery.trim()) {
+      clearArticleHighlights(prose)
+      return
+    }
+    let cancelled = false
+    let attempts = 0
+    const maxAttempts = 20
+
+    const run = () => {
+      if (cancelled || !proseRef.current) return
+      // Wait until markdown children exist (async Relay compile).
+      if (!proseRef.current.childElementCount && attempts < maxAttempts) {
+        attempts += 1
+        window.requestAnimationFrame(run)
+        return
+      }
+      const first = highlightArticleQuery(proseRef.current, highlightQuery)
+      if (first) {
+        first.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      }
+    }
+
+    const id = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(run)
+    })
+    return () => {
+      cancelled = true
+      window.cancelAnimationFrame(id)
+    }
+  }, [highlightQuery, mdContent, loading, selectedId])
+
   return (
     <aside className={`flex flex-col min-w-0 w-full min-h-0 flex-1 border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30 overflow-hidden ${fullPageControl ? 'border-t' : 'border-l'}`} style={{ minHeight: 0 }}>
       {/* Content: single markdown, scrollable */}
-      <div className="flex-1 min-h-0 overflow-y-scroll overflow-x-hidden px-2 py-2 md:px-4 md:py-4 overscroll-contain touch-pan-y" style={{ minHeight: 0, WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' } as React.CSSProperties}>
+      <div
+        ref={scrollRef}
+        className="flex-1 min-h-0 overflow-y-scroll overflow-x-hidden px-2 py-2 md:px-4 md:py-4 overscroll-contain touch-pan-y"
+        style={{ minHeight: 0, WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' } as React.CSSProperties}
+      >
         {currentEntry ? (
           <>
             <div className="flex items-start justify-between gap-2 md:mb-4">
@@ -183,7 +227,10 @@ export function MarkdownCarousel({
             {loading ? (
               <div className="text-slate-500 text-sm text-left">Loading…</div>
             ) : mdContent ? (
-              <div className={`prose dark:prose-invert max-w-none text-left select-text ${currentEntry.type === 'article' ? 'prose-sm text-sm' : 'prose-sm'}`}>
+              <div
+                ref={proseRef}
+                className={`prose dark:prose-invert max-w-none text-left select-text ${currentEntry.type === 'article' ? 'prose-sm text-sm' : 'prose-sm'}`}
+              >
                 <RelayTimelineMarkdown
                   content={transformImageCaptions(prepareMarkdownContent(typeof mdContent === 'string' ? mdContent : ''))}
                   basePath={baseUrl}

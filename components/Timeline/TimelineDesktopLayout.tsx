@@ -12,6 +12,7 @@ import { ViewModeSelect } from './ViewModeSelect'
 import { DocDownloadMenu } from './DocDownloadMenu'
 import { TTSPlayButton } from './TTSPlayButton'
 import { TimelineArticlePanel } from './TimelineArticlePanel'
+import { TimelineSearchInput } from './TimelineSearchInput'
 import { MIN_LEFT_PCT, MAX_LEFT_PCT } from './constants'
 import type { TimelineEntry } from '@/components/TimelineContext'
 import type { TimelineViewMode, ExpansionMode } from './constants'
@@ -23,6 +24,12 @@ export interface TimelineDesktopLayoutProps {
   selected: TimelineEntry | null
   events: TimelineEntry[]
   entries: TimelineEntry[]
+  filteredEntries: TimelineEntry[]
+  filteredEvents: TimelineEntry[]
+  forceExpandIds?: Set<string>
+  searchQuery: string
+  onSearchQueryChange: (value: string) => void
+  highlightQuery: string
   baseUrl: string
   browserPath: string | null
   eventIdToEvent: Map<string, TimelineEntry>
@@ -48,6 +55,12 @@ export function TimelineDesktopLayout({
   selected,
   events,
   entries,
+  filteredEntries,
+  filteredEvents,
+  forceExpandIds,
+  searchQuery,
+  onSearchQueryChange,
+  highlightQuery,
   baseUrl,
   browserPath,
   eventIdToEvent,
@@ -72,6 +85,7 @@ export function TimelineDesktopLayout({
     onSelectEvent: handleSelectEvent,
     ttsIsPlaying: ttsIsPlaying && ttsCurrentSegmentId === selected?.id,
     onPlayEvent: () => selected && (ttsIsPlaying ? handleStopTTS() : handlePlayEvent(selected)),
+    highlightQuery,
   }
 
   return (
@@ -122,6 +136,7 @@ export function TimelineDesktopLayout({
                   onStop={handleStopTTS}
                 />
                 <DocDownloadMenu baseUrl={baseUrl} />
+                <TimelineSearchInput value={searchQuery} onChange={onSearchQueryChange} />
               </div>
               {viewMode === 'custom' && (
                 <button
@@ -140,7 +155,11 @@ export function TimelineDesktopLayout({
               style={{ flex: '1 1 0', minHeight: 0, WebkitOverflowScrolling: 'touch' } as React.CSSProperties}
             >
               {viewMode === 'list' && (
-                <ListView onSelectEvent={handleSelectEvent} selectedId={selected?.id} />
+                <ListView
+                  onSelectEvent={handleSelectEvent}
+                  selectedId={selected?.id}
+                  eventsOverride={filteredEvents}
+                />
               )}
               {viewMode === 'vis' && (
                 <VisTimelineView onSelectEvent={handleSelectEvent} eventIdToEvent={eventIdToEvent} />
@@ -153,6 +172,8 @@ export function TimelineDesktopLayout({
                   expansionMode={expansionMode}
                   onSelectEvent={handleSelectEvent}
                   selectedId={selected?.id}
+                  entriesOverride={filteredEntries}
+                  forceExpandIds={forceExpandIds}
                 />
               )}
               {viewMode === 'animation-map' && (

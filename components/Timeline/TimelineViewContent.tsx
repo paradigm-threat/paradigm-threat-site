@@ -21,6 +21,7 @@ interface TimelineViewContentProps {
   onSelectEvent: (entry: TimelineEntry) => void
   handlePlayEvent: (entry: TimelineEntry) => void
   handleStopTTS: () => void
+  highlightQuery?: string
   /** When true, render in a flex-1 container suitable for compact layout; when false, minimal wrapper for desktop right panel */
   compact?: boolean
 }
@@ -38,6 +39,7 @@ export function TimelineViewContent({
   onSelectEvent,
   handlePlayEvent,
   handleStopTTS,
+  highlightQuery = '',
   compact = true,
 }: TimelineViewContentProps) {
   const articlePanelProps = {
@@ -47,6 +49,7 @@ export function TimelineViewContent({
     onSelectEvent,
     ttsIsPlaying: ttsIsPlaying && ttsCurrentSegmentId === selected?.id,
     onPlayEvent: () => selected && (ttsIsPlaying ? handleStopTTS() : handlePlayEvent(selected)),
+    highlightQuery,
   }
 
   const wrapperClass = compact
