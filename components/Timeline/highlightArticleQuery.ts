@@ -98,6 +98,25 @@ export function highlightArticleQuery(root: HTMLElement, query: string): HTMLEle
   return bodyFirst ?? allMarks[0]!
 }
 
+/** Prefer an existing in-body mark; fall back to Keywords / any mark. */
+export function firstTimelineSearchMark(root: HTMLElement): HTMLElement | null {
+  const marks = [
+    ...root.querySelectorAll<HTMLElement>(`mark[${MARK_ATTR}]`),
+  ]
+  if (marks.length === 0) return null
+  return marks.find((m) => !isInKeywordsFooter(m, root)) ?? marks[0]!
+}
+
+/** Scroll `el` to the vertical center of an overflow scroll container. */
+export function scrollMarkIntoContainer(el: HTMLElement, container: HTMLElement) {
+  const elRect = el.getBoundingClientRect()
+  const cRect = container.getBoundingClientRect()
+  if (cRect.height < 32) return
+  const elTopInContent = elRect.top - cRect.top + container.scrollTop
+  const target = elTopInContent - cRect.height / 2 + elRect.height / 2
+  container.scrollTo({ top: Math.max(0, target), behavior: 'smooth' })
+}
+
 export function clearArticleHighlights(root: HTMLElement) {
   unwrapMarks(root)
 }

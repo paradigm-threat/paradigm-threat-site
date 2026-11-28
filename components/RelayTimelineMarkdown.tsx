@@ -19,6 +19,8 @@ export interface RelayTimelineMarkdownProps {
   basePath: string
   index?: Record<string, unknown> | null
   className?: string
+  /** Fired after md2ast nodes commit to the DOM (use for search highlight). */
+  onReady?: () => void
 }
 
 function captionOverrides (): MdOverrides {
@@ -39,6 +41,7 @@ export function RelayTimelineMarkdown ({
   basePath,
   index = null,
   className = 'relay-markdown',
+  onReady,
 }: RelayTimelineMarkdownProps) {
   // Configure before MarkdownRenderer's parse effect (child effects run first,
   // but sync call on render still wins for the first client paint).
@@ -81,6 +84,11 @@ export function RelayTimelineMarkdown ({
   }), [basePath, index])
 
   return (
-    <MarkdownRenderer content={content} overrides={overrides} className={className} />
+    <MarkdownRenderer
+      content={content}
+      overrides={overrides}
+      className={className}
+      onReady={onReady}
+    />
   )
 }

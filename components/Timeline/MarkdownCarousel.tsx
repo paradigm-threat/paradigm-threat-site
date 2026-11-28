@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import type { TimelineEntry } from '@/components/TimelineContext'
 import { ShareLinks } from '@/components'
 import { RelayTimelineMarkdown } from '@/components/RelayTimelineMarkdown'
@@ -11,7 +11,12 @@ import { timelineManifestCacheQuery } from '@/lib/timelineManifestCacheBust'
 import { remoteRelay } from '@/lib/remoteRelayStore'
 import { firstTimelineOgMediaPath } from '@/lib/timelineMedia'
 import { mirrorTimelineAssetUrl } from '@/lib/canonicalPublicSite'
-import { clearArticleHighlights, highlightArticleQuery } from './highlightArticleQuery'
+import {
+  clearArticleHighlights,
+  firstTimelineSearchMark,
+  highlightArticleQuery,
+  scrollMarkIntoContainer,
+} from './highlightArticleQuery'
 
 /** H1 date prefix: only when title begins with formatted range + em dash (avoids duplicating e.g. `1421 CE — Title`). */
 function getHeaderDatePrefixInfo(entry: TimelineEntry): {
@@ -66,9 +71,14 @@ export function MarkdownCarousel({
   const [mdContent, setMdContent] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [index, setIndex] = useState<Record<string, unknown> | null>(null)
+  /** Bumps when Relay markdown finishes compiling so highlight can run on committed DOM. */
+  const [markdownReadyTick, setMarkdownReadyTick] = useState(0)
   const clientClock = useClientClock()
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const proseRef = useRef<HTMLDivElement | null>(null)
+  const onMarkdownReady = useCallback(() => {
+    setMarkdownReadyTick((n) => n + 1)
+  }, [])
 
   const currentIndex = events.findIndex((e) => e.id === selectedId)
   const currentEntry = currentIndex >= 0 ? events[currentIndex]! : null
@@ -143,42 +153,41 @@ export function MarkdownCarousel({
       return
     }
     let cancelled = false
-    let waitFrames = 0
-    const maxWaitFrames = 90
-    let applyTries = 0
-    const maxApplyTries = 12
-    let raf = 0
-    let applied = false
+    let didScroll = false
+    const started = performance.now()
+    const deadlineMs = 6000
 
-    // Poll — never MutationObserver: highlightArticleQuery mutates the DOM and
-    // would re-enter an observer (main-thread freeze / tab crash).
-    const tick = () => {
-      if (cancelled || applied || !proseRef.current) return
+    // Interval (not MutationObserver): re-apply if React remounts the article and
+    // wipes marks; scroll the article panel (not window) to the first body hit.
+    const apply = () => {
+      if (cancelled || !proseRef.current || !scrollRef.current) return false
       const root = proseRef.current
-      const text = root.textContent || ''
-      const waitingOnCompile =
-        text.includes('Loading markdown') && !root.querySelector('article.relay-markdown')
-      if (waitingOnCompile) {
-        if (++waitFrames < maxWaitFrames) raf = window.requestAnimationFrame(tick)
-        return
+      if (!root.querySelector('article.relay-markdown')) return false
+      let first = firstTimelineSearchMark(root)
+      if (!first) {
+        first = highlightArticleQuery(root, highlightQuery)
       }
-
-      if (applyTries >= maxApplyTries) return
-      applyTries += 1
-      const first = highlightArticleQuery(root, highlightQuery)
-      if (first) {
-        applied = true
-        first.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-        return
+      if (first && !didScroll) {
+        didScroll = true
+        scrollMarkIntoContainer(first, scrollRef.current)
       }
-      if (applyTries < maxApplyTries) raf = window.requestAnimationFrame(tick)
+      return Boolean(first)
     }
-    raf = window.requestAnimationFrame(tick)
+
+    apply()
+    const id = window.setInterval(() => {
+      if (cancelled || performance.now() - started > deadlineMs) {
+        window.clearInterval(id)
+        return
+      }
+      apply()
+    }, 200)
+
     return () => {
       cancelled = true
-      window.cancelAnimationFrame(raf)
+      window.clearInterval(id)
     }
-  }, [highlightQuery, mdContent, loading, selectedId])
+  }, [highlightQuery, mdContent, loading, selectedId, markdownReadyTick])
 
   return (
     <aside className={`flex flex-col min-w-0 w-full min-h-0 flex-1 border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30 overflow-hidden ${fullPageControl ? 'border-t' : 'border-l'}`} style={{ minHeight: 0 }}>
@@ -246,6 +255,7 @@ export function MarkdownCarousel({
                   content={transformImageCaptions(prepareMarkdownContent(typeof mdContent === 'string' ? mdContent : ''))}
                   basePath={baseUrl}
                   index={index}
+                  onReady={onMarkdownReady}
                 />
                 <ShareLinks
                   url={`/timeline/${currentEntry.id}`}
