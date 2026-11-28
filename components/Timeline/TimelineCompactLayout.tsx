@@ -8,6 +8,7 @@ import { DocDownloadMenu } from './DocDownloadMenu'
 import { TTSPlayButton } from './TTSPlayButton'
 import { TimelineArticlePanel } from './TimelineArticlePanel'
 import { TimelineSearchInput } from './TimelineSearchInput'
+import { TimelineSearchResults } from './TimelineSearchResults'
 import { TimelineViewContent } from './TimelineViewContent'
 import type { TimelineEntry } from '@/components/TimelineContext'
 import type { TimelineViewMode, ExpansionMode } from './constants'
@@ -30,6 +31,9 @@ export interface TimelineCompactLayoutProps {
   searchQuery: string
   onSearchQueryChange: (value: string) => void
   highlightQuery: string
+  /** Active search: show hit list under the box in embedded (non-fullscreen) mode. */
+  searching: boolean
+  searchResults: TimelineEntry[]
   onToggleFullscreen: () => void
   setViewMode: (mode: TimelineViewMode) => void
   setExpansionMode: (value: React.SetStateAction<ExpansionMode>) => void
@@ -56,6 +60,8 @@ export function TimelineCompactLayout({
   searchQuery,
   onSearchQueryChange,
   highlightQuery,
+  searching,
+  searchResults,
   onToggleFullscreen,
   setViewMode,
   setExpansionMode,
@@ -76,7 +82,11 @@ export function TimelineCompactLayout({
 
   return (
     <div className={`flex flex-col flex-1 min-h-0 min-w-0 ${fullPage ? 'sm:hidden' : ''}`}>
-      <div className={`flex-shrink-0 px-2 py-2 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 ${fullPage ? 'space-y-2' : ''}`}>
+      <div
+        className={`flex-shrink-0 px-2 py-2 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 ${
+          fullPage || searching ? 'space-y-2' : ''
+        }`}
+      >
         <div className="flex items-center gap-2">
           <EventSelectDropdown
             options={hierarchicalOptions}
@@ -100,6 +110,14 @@ export function TimelineCompactLayout({
             compact
           />
         </div>
+        {!fullPage && searching && (
+          <TimelineSearchResults
+            results={searchResults}
+            selectedId={selected?.id ?? null}
+            query={highlightQuery || searchQuery}
+            onSelect={handleSelectEvent}
+          />
+        )}
         {fullPage && (
           <div className="flex items-center gap-2 flex-wrap">
             <ViewModeSelect

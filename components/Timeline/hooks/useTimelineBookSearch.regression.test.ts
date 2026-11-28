@@ -6,7 +6,9 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import type { TimelineEntry } from '../../TimelineContext.tsx'
 import {
+  applyTimelineSearchToSearch,
   filterTimelineTree,
+  readTimelineSearchFromSearch,
   timelineEntryMatchesQuery,
 } from './useTimelineBookSearch.ts'
 
@@ -65,6 +67,17 @@ describe('timelineEntryMatchesQuery', () => {
     })
     assert.equal(timelineEntryMatchesQuery(e, 'SecretWar Mars'), true)
     assert.equal(timelineEntryMatchesQuery(e, 'SecretWar Venus'), false)
+  })
+})
+
+describe('timeline search URL helpers', () => {
+  it('reads and writes ?q= while preserving other params', () => {
+    assert.equal(readTimelineSearchFromSearch('?fullscreen=1&q=613'), '613')
+    assert.equal(
+      applyTimelineSearchToSearch('?fullscreen=1&view=list', '613*'),
+      '?fullscreen=1&view=list&q=613*',
+    )
+    assert.equal(applyTimelineSearchToSearch('?fullscreen=1&q=613', ''), '?fullscreen=1')
   })
 })
 

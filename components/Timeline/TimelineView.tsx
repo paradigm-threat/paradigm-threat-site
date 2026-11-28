@@ -271,6 +271,8 @@ export function TimelineView() {
     searchQuery,
     onSearchQueryChange: setSearchQuery,
     highlightQuery: searching ? highlightQuery : '',
+    searching,
+    searchResults: searching ? filteredEvents : [],
     onToggleFullscreen,
     setViewMode,
     setExpansionMode,
