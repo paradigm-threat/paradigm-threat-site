@@ -154,48 +154,40 @@ export function MarkdownCarousel({
       return
     }
     let cancelled = false
-    let scrollPasses = 0
-    const started = performance.now()
-    const deadlineMs = 8000
 
-    // Interval (not MutationObserver): re-apply if React remounts the article and
-    // wipes marks; keep correcting panel scroll until the first body hit is centered
-    // (images can push the mark down after the first attempt).
+    // No MutationObserver (mark DOM writes would re-enter it). Re-apply marks if
+    // React remounts the article; ResizeObserver re-centers when images push layout.
     const apply = () => {
-      if (cancelled || !proseRef.current || !scrollRef.current) return false
+      if (cancelled || !proseRef.current || !scrollRef.current) return
       const root = proseRef.current
       const panel = scrollRef.current
-      if (!root.querySelector('article.relay-markdown')) return false
+      if (panel.clientHeight < 32) return
+      if (!root.querySelector('article.relay-markdown')) return
       let first = firstTimelineSearchMark(root)
       if (!first) {
         first = highlightArticleQuery(root, highlightQuery)
       }
-      if (first && !isMarkCenteredInContainer(first, panel) && scrollPasses < 20) {
-        scrollPasses += 1
-        // Instant corrections after the first smooth pass so late layout settles.
-        scrollMarkIntoContainer(first, panel, scrollPasses === 1 ? 'smooth' : 'auto')
+      if (first && !isMarkCenteredInContainer(first, panel)) {
+        scrollMarkIntoContainer(first, panel, 'auto')
       }
-      return Boolean(first)
     }
 
     apply()
-    const id = window.setInterval(() => {
-      if (cancelled || performance.now() - started > deadlineMs) {
-        window.clearInterval(id)
-        return
-      }
+    const ro = new ResizeObserver(() => {
       apply()
-      const root = proseRef.current
-      const panel = scrollRef.current
-      const mark = root ? firstTimelineSearchMark(root) : null
-      if (mark && panel && isMarkCenteredInContainer(mark, panel)) {
-        window.clearInterval(id)
-      }
-    }, 250)
+    })
+    ro.observe(prose)
+    const id = window.setInterval(apply, 400)
+    const stop = window.setTimeout(() => {
+      window.clearInterval(id)
+      ro.disconnect()
+    }, 15000)
 
     return () => {
       cancelled = true
       window.clearInterval(id)
+      window.clearTimeout(stop)
+      ro.disconnect()
     }
   }, [highlightQuery, mdContent, loading, selectedId, markdownReadyTick])
 
