@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it, before, after } from 'node:test'
 
-const FILES_BASE = 'https://paradigm-threat-files.iad1.relaygateway.net'
-const TIMELINE_BASE = 'https://paradigm-threat-timeline.iad1.relaygateway.net'
+const FILES_BASE = 'https://paradigm-threat-files.pub1.relaygateway.net'
+const TIMELINE_BASE = 'https://paradigm-threat-timeline.pub1.relaygateway.net'
 
 describe('buildOptimizedAssetUrl', () => {
   const prevFiles = process.env.NEXT_PUBLIC_FILES_BASE_URL
@@ -25,7 +25,7 @@ describe('buildOptimizedAssetUrl', () => {
     const url = buildOptimizedAssetUrl('/science/geoengineering/foo.png', 160)
     assert.equal(
       url,
-      'https://paradigm-threat-files.iad1.relaygateway.net/science/geoengineering/foo.png?w=160',
+      'https://paradigm-threat-files.pub1.relaygateway.net/science/geoengineering/foo.png?w=160',
     )
     assert.doesNotMatch(url, /\/api\/image/)
   })
@@ -35,14 +35,14 @@ describe('buildOptimizedAssetUrl', () => {
     const url = buildOptimizedAssetUrl('/media/cover.jpg', 400)
     assert.equal(
       url,
-      'https://paradigm-threat-timeline.iad1.relaygateway.net/media/cover.jpg?w=400',
+      'https://paradigm-threat-timeline.pub1.relaygateway.net/media/cover.jpg?w=400',
     )
   })
 
   it('returns SVG without w query', async () => {
     const { buildOptimizedAssetUrl } = await import('./relayOptimizedAssetUrl.ts')
     const url = buildOptimizedAssetUrl('/site/icon.svg')
-    assert.equal(url, 'https://paradigm-threat-files.iad1.relaygateway.net/site/icon.svg')
+    assert.equal(url, 'https://paradigm-threat-files.pub1.relaygateway.net/site/icon.svg')
     assert.doesNotMatch(url, /\?w=/)
   })
 
@@ -79,7 +79,7 @@ describe('buildOptimizedAssetUrl', () => {
 
   it('listOptimizedAssetUrls returns stable order across calls (no per-render shuffle)', async () => {
     process.env.NEXT_PUBLIC_FILES_BASE_URL =
-      'https://paradigm-threat-files.iad1.relaygateway.net https://paradigm-threat-files.hkg1.relaygateway.net'
+      'https://paradigm-threat-files.pub1.relaygateway.net https://paradigm-threat-files.mesh1.relaygateway.net'
     const { listOptimizedAssetUrls } = await import('./relayOptimizedAssetUrl.ts')
     const path =
       '/governance/constitution/investigations/assets/phoenix-protest-timeline/2020-06-24-scottsdale-unmask-us-chansley-mccarthy-sign.png'

@@ -22,7 +22,7 @@ describe('imageLoadFailover', () => {
     assert.equal(isPlaceholderSrc(undefined), true)
     assert.equal(isPlaceholderSrc(EMPTY_SRC_PLACEHOLDER), true)
     assert.equal(
-      isPlaceholderSrc('https://paradigm-threat-files.iad1.relaygateway.net/cosmos/foo.png?w=800'),
+      isPlaceholderSrc('https://paradigm-threat-files.pub1.relaygateway.net/cosmos/foo.png?w=800'),
       false,
     )
   })
@@ -39,8 +39,8 @@ describe('imageLoadFailover', () => {
     )
     assert.equal(
       rasterLoadSucceeded({
-        src: 'https://paradigm-threat-files.iad1.relaygateway.net/cosmos/foo.png?w=800',
-        currentSrc: 'https://paradigm-threat-files.iad1.relaygateway.net/cosmos/foo.png?w=800',
+        src: 'https://paradigm-threat-files.pub1.relaygateway.net/cosmos/foo.png?w=800',
+        currentSrc: 'https://paradigm-threat-files.pub1.relaygateway.net/cosmos/foo.png?w=800',
         naturalWidth: 800,
         naturalHeight: 1200,
       }),

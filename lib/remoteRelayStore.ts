@@ -19,7 +19,7 @@ export function relayHostLabel(origin: string): string {
   }
 }
 
-/** Short node id from mirror origin (e.g. iad1 from paradigm-threat-files.iad1.relaygateway.net). */
+/** Short node id from mirror origin (e.g. pub1 from paradigm-threat-files.pub1.relaygateway.net). */
 export function relayNodeId(filesOrigin: string): string {
   if (!filesOrigin) return ''
   try {
@@ -39,7 +39,7 @@ function hostDotLabels(host: string): string[] {
 }
 
 /**
- * Shared server hostname for a mirror pair (e.g. iad1.relaygateway.net).
+ * Shared server hostname for a mirror pair (e.g. pub1.relaygateway.net).
  * Works for any domain: compares files + timeline hosts from the right;
  * falls back to files host without the leading repo label.
  */
@@ -78,7 +78,7 @@ export type RelayPairProbe = {
 
 export type RelayPairOption = {
   idx: number
-  /** Full server host (e.g. iad1.relaygateway.net), not repo subdomains. */
+  /** Full server host (e.g. pub1.relaygateway.net), not repo subdomains. */
   serverHost: string
   latencyMs: number | null
   live: boolean
@@ -115,9 +115,9 @@ export type RelayNotifyEvent =
 
 /** Dead mirrors must fail fast so primary is not blocked on a retired-node TCP hang. */
 const PROBE_TIMEOUT_MS = 2000
-/** After a healthy peer wins, abort remaining probes so hkg1 cannot burn bandwidth during LCP. */
+/** After a healthy peer wins, abort remaining probes so secondary peers cannot burn bandwidth during LCP. */
 const PROBE_LOSER_ABORT_MS = 50
-/** Delay before probing non-primary mirrors so iad1/sticky can win first paint. */
+/** Delay before probing non-primary mirrors so pub1/sticky can win first paint. */
 const PROBE_SECONDARY_DELAY_MS = 280
 const MD_FETCH_TIMEOUT_MS = 12_000
 /** Full catalog QUERY; keep below old 60s so slow mirrors failover sooner. */
@@ -533,8 +533,8 @@ class RemoteRelayStore {
 
   /**
    * Race pair probes with a fast-path bias: sticky last-good / preferred / env-first
-   * (iad1) is provisional immediately and probed first. Secondary mirrors start after a
-   * short delay so a slow hkg1 probe cannot compete with first paint. First healthy
+   * (pub1) is provisional immediately and probed first. Secondary mirrors start after a
+   * short delay so a slow peer probe cannot compete with first paint. First healthy
    * pair wins; remaining probes are aborted. Preferred does not block a faster peer.
    */
   private async runBootstrap(): Promise<void> {
