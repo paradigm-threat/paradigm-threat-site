@@ -12,15 +12,15 @@ const SCRIPTS = [
   `${BASE}/fronts/room/stream-playback.js`,
   `${BASE}/fronts/room/media-controller.js`,
   `${BASE}/fronts/room/ct-builtins.js`,
-  `${BASE}/fronts/room/clevertree-room.js?v=si1`,
-  `${BASE}/fronts/room/chat-launcher.js?v=si1`,
+  `${BASE}/fronts/room/clevertree-room.js?v=si2`,
+  `${BASE}/fronts/room/chat-launcher.js?v=si2`,
   `${BASE}/fronts/room/clevertree-ces.js`,
   `${BASE}/fronts/site-chrome/pt-bottom-overlay.js`,
 ] as const
 
 const STYLES = [
   `${BASE}/fronts/room/tokens.css`,
-  `${BASE}/fronts/room/clevertree-room.css?v=si1`,
+  `${BASE}/fronts/room/clevertree-room.css?v=si2`,
   `${BASE}/fronts/site-chrome/pt-bottom-overlay.css`,
 ] as const
 
