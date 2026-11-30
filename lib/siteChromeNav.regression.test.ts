@@ -43,6 +43,25 @@ describe('siteChromeNav', () => {
     )
   })
 
+  it('does not highlight external Substack/Movies just because pathname is /', () => {
+    assert.equal(
+      isSiteChromeNavActive(SITE_CHROME_NAV.substack, '/', 'paradigmthreat.net'),
+      false,
+    )
+    assert.equal(
+      isSiteChromeNavActive(SITE_CHROME_NAV.movies, '/', 'paradigmthreat.net'),
+      false,
+    )
+    assert.equal(
+      isSiteChromeNavActive(SITE_CHROME_NAV.videos, '/', 'old.paradigmthreat.net'),
+      false,
+    )
+    assert.equal(
+      isSiteChromeNavActive(SITE_CHROME_NAV.home, '/', 'paradigmthreat.net'),
+      true,
+    )
+  })
+
   it('Navbar and FooterSiteNav use absolute chrome destinations', () => {
     const navbar = readFileSync(join(root, 'components/Navbar/Navbar.tsx'), 'utf8')
     const footer = readFileSync(join(root, 'components/FooterSiteNav.tsx'), 'utf8')

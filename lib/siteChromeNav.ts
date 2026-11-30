@@ -97,6 +97,13 @@ export function isSiteChromeNavActive (
   }
   try {
     const u = new URL(href, PRODUCTION_SITE_ORIGIN)
+    // External absolute URLs (Substack, Movies, …) often use pathname `/`.
+    // Never treat them as active just because the current page is also `/`.
+    const siteHost = new URL(PRODUCTION_SITE_ORIGIN).hostname.replace(/^www\./, '')
+    const hrefHost = u.hostname.replace(/^www\./, '')
+    if (hrefHost && hrefHost !== siteHost && !hrefHost.endsWith(`.${siteHost}`)) {
+      return false
+    }
     return path === u.pathname
   } catch {
     return path === href
