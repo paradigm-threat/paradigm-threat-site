@@ -55,6 +55,7 @@ public/
 !public/favicon.ico
 !public/fonts/
 !public/fonts/**
+!public/*.txt
 
 .idea
 .env*
