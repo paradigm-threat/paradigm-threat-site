@@ -32,7 +32,8 @@
     "test:e2e:ui": "playwright test --ui",
     "standard": "npx standard --fix",
     "prepare": "husky install",
-    "postinstall": "node scripts/postinstall-md2ast.mjs"
+    "postinstall": "node scripts/postinstall-md2ast.mjs",
+    "indexnow": "node scripts/submit-indexnow.mjs"
   },
   "dependencies": {
     "@babel/code-frame": "^7.29.0",
